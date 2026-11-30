@@ -2,27 +2,27 @@ import { User } from 'src/user/entities/user.entity';
 import { ActionType } from '../enums/action-type.enum';
 import { EntityType } from '../enums/entity-type.enum';
 
-export interface BaseLogMetadata {
+interface BaseLogMetadata {
   isAdminAction: boolean;
 }
 
-export interface RestoreLogMetadata extends BaseLogMetadata {
+interface RestoreLogMetadata extends BaseLogMetadata {
   deletedAt: Date;
 }
 
-export interface UpdateLogMetadata<T> extends BaseLogMetadata {
+interface UpdateLogMetadata<T> extends BaseLogMetadata {
   before: T;
   after: T;
 }
 
-export interface CreateLogMetadata<T> extends BaseLogMetadata {
+interface CreateLogMetadata<T> extends BaseLogMetadata {
   created: T;
 }
 
-export interface DeleteLogMetadata<T> extends BaseLogMetadata {
+interface DeleteLogMetadata<T> extends BaseLogMetadata {
   deleted: T;
 }
-export interface LogMetadataMap<T> {
+interface LogMetadataMap<T> {
   [ActionType.UPDATED]: UpdateLogMetadata<T>;
   [ActionType.CREATED]: CreateLogMetadata<T>;
   [ActionType.DELETED]: DeleteLogMetadata<T>;

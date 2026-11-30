@@ -122,7 +122,6 @@ A motivação inferida do código é centralizar o ciclo de publicação de cont
 │       ├── filters/all-exeptions.filter.ts
 │       ├── hashing/bcrypt-hashing.service.ts
 │       ├── hashing/hashing.service.ts
-│       ├── pipes/custom-parse-int-pipe.pipe.ts
 │       ├── utils/create-slug-from-text.ts
 │       ├── utils/generate-random-suffix.ts
 │       ├── utils/parseCorsWhitelist.ts
