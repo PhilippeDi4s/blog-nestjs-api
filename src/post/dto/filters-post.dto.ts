@@ -12,13 +12,13 @@ import {
 export class FiltersPostDto {
   @IsOptional()
   @IsUUID()
-  id?: string;
+  id!: string;
 
   @IsOptional()
-  title?: string;
+  title!: string;
 
   @IsOptional()
-  slug?: string;
+  slug!: string;
 
   @IsOptional()
   @Transform(({ value }): boolean => {
@@ -27,41 +27,41 @@ export class FiltersPostDto {
     return value;
   })
   @IsBoolean()
-  published?: boolean;
+  published!: boolean;
 
   @IsOptional()
   @IsUUID()
-  authorId?: string;
+  authorId!: string;
 
   @IsOptional()
-  authorName?: string;
+  authorName!: string;
 
   @IsOptional()
-  authorEmail?: string;
+  authorEmail!: string;
 
   @IsOptional()
-  coverImageUrl?: string;
-
-  @IsOptional()
-  @Type(() => Date)
-  @IsDate()
-  startDate?: Date;
+  coverImageUrl!: string;
 
   @IsOptional()
   @Type(() => Date)
   @IsDate()
-  endDate?: Date;
+  startDate!: Date;
+
+  @IsOptional()
+  @Type(() => Date)
+  @IsDate()
+  endDate!: Date;
 
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  page?: number;
+  page!: number;
 
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
   @Max(100)
-  limit?: number;
+  limit!: number;
 }

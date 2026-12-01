@@ -16,17 +16,17 @@ import type { SessionStatus } from 'src/auth/types/session-status';
 export class FiltersUserDto {
   @IsOptional()
   @IsUUID()
-  id?: string;
+  id!: string;
 
   @IsOptional()
-  name?: string;
+  name!: string;
 
   @IsOptional()
-  email?: string;
+  email!: string;
 
   @IsOptional()
   @IsEnum(UserRole)
-  role?: UserRole;
+  role!: UserRole;
 
   @IsOptional()
   @Transform(({ value }): boolean => {
@@ -35,7 +35,7 @@ export class FiltersUserDto {
     return value;
   })
   @IsBoolean()
-  isLogged?: boolean;
+  isLogged!: boolean;
 
   @IsOptional()
   @Transform(({ value }): boolean => {
@@ -44,7 +44,7 @@ export class FiltersUserDto {
     return value;
   })
   @IsBoolean()
-  isBlocked?: boolean;
+  isBlocked!: boolean;
 
   @IsOptional()
   @Transform(({ value }): boolean => {
@@ -53,42 +53,42 @@ export class FiltersUserDto {
     return value;
   })
   @IsBoolean()
-  isDeleted?: boolean;
+  isDeleted!: boolean;
 
   @IsOptional()
   @Type(() => Date)
   @IsDate()
-  startDate?: Date;
+  startDate!: Date;
 
   @IsOptional()
   @Type(() => Date)
   @IsDate()
-  endDate?: Date;
+  endDate!: Date;
 
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  page?: number;
+  page!: number;
 
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
   @Max(100)
-  limit?: number;
+  limit!: number;
 
   @IsOptional()
   @IsIn(['ACTIVE', 'EXPIRED', 'LOGGED_OUT'])
-  sessionStatus?: SessionStatus;
+  sessionStatus!: SessionStatus;
 
   @IsOptional()
   @Type(() => Date)
   @IsDate()
-  sessionExpiresStartDate?: Date;
+  sessionExpiresStartDate!: Date;
 
   @IsOptional()
   @Type(() => Date)
   @IsDate()
-  sessionExpiresEndDate?: Date;
+  sessionExpiresEndDate!: Date;
 }

@@ -5,18 +5,18 @@ import { EntityType } from '../enums/entity-type.enum';
 import { AnyLogMetadata } from '../types/log-metadata.types';
 
 export class LogResponseDto {
-  readonly activityLogId: string;
-  readonly actor: Omit<User, 'passwordHash' | 'sessionExpiresAt' | 'isLogged'> | null;
-  readonly action: ActionType;
-  readonly entityType: EntityType;
-  readonly entityId: string;
-  readonly affectedUser: Omit<
+  readonly activityLogId!: string;
+  readonly actor!: Omit<User, 'passwordHash' | 'sessionExpiresAt' | 'isLogged'> | null;
+  readonly action!: ActionType;
+  readonly entityType!: EntityType;
+  readonly entityId!: string;
+  readonly affectedUser!: Omit<
     User,
     'passwordHash' | 'sessionExpiresAt' | 'isLogged'
   > | null;
-  readonly metadata: AnyLogMetadata | null;
-  readonly reason: string | null;
-  readonly createdAt: Date;
+  readonly metadata!: AnyLogMetadata | null;
+  readonly reason!: string | null;
+  readonly createdAt!: Date;
 
   constructor(log: ActivityLog) {
     this.activityLogId = log.activityLogId;

@@ -4,7 +4,6 @@ import {
   Injectable,
   InternalServerErrorException,
 } from '@nestjs/common';
-import { fileTypeFromBuffer } from 'file-type';
 import sharp from 'sharp';
 import { generateRandomSuffix } from 'src/commoun/utils/generate-random-suffix';
 import { ImagesService } from 'src/images/images.service';
@@ -20,6 +19,7 @@ import {
   ImageLogSnapshot,
   toImageLogSnapshot,
 } from 'src/images/types/image-log-snapshot';
+import { fileTypeFromBuffer } from 'file-type';
 
 @Injectable()
 export class UploadService {
@@ -45,7 +45,6 @@ export class UploadService {
     const fileBuffer = file.buffer;
 
     const fileType = await fileTypeFromBuffer(fileBuffer);
-
     const allowedTypes = process.env.ALLOWED_IMAGE_TYPES?.split(',') ?? [];
 
     if (allowedTypes.length === 0) {

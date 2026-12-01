@@ -13,7 +13,7 @@ import {
 
 @Injectable()
 export class CloudinaryStorageProvider implements ImageStorageProvider {
-  @Inject(CLOUDINARY) private readonly cloudinary: typeof CloudinaryType;
+  @Inject(CLOUDINARY) private readonly cloudinary!: typeof CloudinaryType;
 
   async upload(
     buffer: Buffer,

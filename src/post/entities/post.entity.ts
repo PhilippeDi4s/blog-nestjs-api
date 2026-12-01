@@ -1,5 +1,5 @@
-import { Images } from 'src/images/entities/image.entity';
-import { User } from 'src/user/entities/user.entity';
+import { Images } from '../../images/entities/image.entity';
+import { User } from '../../user/entities/user.entity';
 import {
   Column,
   CreateDateColumn,
@@ -10,38 +10,38 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-@Entity()
+@Entity('posts')
 export class Post {
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  id!: string;
 
-  @Column()
-  title: string;
+  @Column({ type: 'varchar' })
+  title!: string;
 
-  @Column({ unique: true })
-  slug: string;
+  @Column({ type: 'varchar', unique: true })
+  slug!: string;
 
   @Column('text')
-  content: string;
+  content!: string;
 
-  @Column()
-  excerpt: string;
+  @Column({ type: 'varchar' })
+  excerpt!: string;
 
-  @Column({ default: false })
-  published: boolean;
+  @Column({ type: 'boolean', default: false })
+  published!: boolean;
 
-  @CreateDateColumn()
-  createdAt: Date;
+  @CreateDateColumn({ type: 'timestamptz' })
+  createdAt!: Date;
 
-  @UpdateDateColumn()
-  updatedAt: Date;
+  @UpdateDateColumn({ type: 'timestamptz' })
+  updatedAt!: Date;
 
   @ManyToOne(() => Images)
-  coverImage: Images | null;
+  coverImage!: Images | null;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
-  author: User;
+  author!: User;
 
-  @DeleteDateColumn()
-  deletedAt: Date | null;
+  @DeleteDateColumn({ type: 'timestamptz', nullable: true })
+  deletedAt!: Date | null;
 }

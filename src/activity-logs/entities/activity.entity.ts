@@ -1,4 +1,4 @@
-import { User } from 'src/user/entities/user.entity';
+import { User } from '../../user/entities/user.entity';
 import {
   Column,
   CreateDateColumn,
@@ -15,34 +15,35 @@ import { AnyLogMetadata } from '../types/log-metadata.types';
 @Entity('activity_logs')
 export class ActivityLog {
   @PrimaryGeneratedColumn('uuid')
-  activityLogId: string;
+  activityLogId!: string;
 
   @ManyToOne(() => User)
-  user: User;
+  @Index()
+  user!: User;
 
   @Column({ type: 'uuid', nullable: true })
   @Index()
-  affectedUserId: string | null;
+  affectedUserId!: string | null;
 
   @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'affectedUserId' })
-  affectedUser: User | null;
+  affectedUser!: User | null;
 
   @Column({ type: 'enum', enum: EntityType })
-  entityType: EntityType;
+  entityType!: EntityType;
 
-  @Column()
-  entityId: string;
+  @Column({ type: 'varchar' })
+  entityId!: string;
 
   @Column({ type: 'enum', enum: ActionType })
-  action: ActionType;
+  action!: ActionType;
 
   @Column({ type: 'jsonb', nullable: true })
-  metadata: AnyLogMetadata | null;
+  metadata!: AnyLogMetadata | null;
 
   @Column({ type: 'text', nullable: true })
-  reason: string | null;
+  reason!: string | null;
 
-  @CreateDateColumn()
-  createdAt: Date;
+  @CreateDateColumn({ type: 'timestamptz' })
+  createdAt!: Date;
 }

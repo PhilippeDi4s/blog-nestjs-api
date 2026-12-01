@@ -1,21 +1,21 @@
 import { Post } from '../entities/post.entity';
 
 export class PostResponseDto {
-  readonly id: string;
-  readonly title: string;
-  readonly slug: string;
-  readonly content: string;
-  readonly excerpt: string;
-  readonly published: boolean;
-  readonly createdAt: Date;
-  readonly updatedAt: Date;
-  readonly deletedAt: Date | null;
-  readonly author: {
+  readonly id!: string;
+  readonly title!: string;
+  readonly slug!: string;
+  readonly content!: string;
+  readonly excerpt!: string;
+  readonly published!: boolean;
+  readonly createdAt!: Date;
+  readonly updatedAt!: Date;
+  readonly deletedAt!: Date | null;
+  readonly author!: {
     id: string;
     name: string;
     email: string;
   } | null;
-  readonly coverImage: {
+  readonly coverImage!: {
     id: string;
     uploadedBy: {
       id: string;

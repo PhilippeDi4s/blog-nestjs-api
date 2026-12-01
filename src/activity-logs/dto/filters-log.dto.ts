@@ -14,48 +14,48 @@ import { EntityType } from '../enums/entity-type.enum';
 export class FiltersLogDto {
   @IsOptional()
   @IsUUID()
-  activityLogId?: string;
+  activityLogId!: string;
 
   @IsOptional()
   @IsEnum(ActionType)
-  action?: ActionType;
+  action!: ActionType;
 
   @IsOptional()
   @IsUUID()
-  actorId?: string;
+  actorId!: string;
 
   @IsOptional()
   @IsEnum(EntityType)
-  entityType?: EntityType;
+  entityType!: EntityType;
 
   @IsOptional()
   @IsUUID()
-  entityId?: string;
+  entityId!: string;
 
   @IsOptional()
   @IsUUID()
-  affectedUserId?: string;
+  affectedUserId!: string;
 
   @IsOptional()
   @Type(() => Date)
   @IsDate()
-  startDate?: Date;
+  startDate!: Date;
 
   @IsOptional()
   @Type(() => Date)
   @IsDate()
-  endDate?: Date;
+  endDate!: Date;
 
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  page?: number;
+  page!: number;
 
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
   @Max(100)
-  limit?: number;
+  limit!: number;
 }

@@ -4,5 +4,5 @@ import { AdminActionReasonDto } from 'src/activity-logs/dto/admin-action-reason.
 export class ConfirmAdminActionDto extends AdminActionReasonDto {
   @IsString()
   @IsNotEmpty()
-  password: string;
+  password!: string;
 }

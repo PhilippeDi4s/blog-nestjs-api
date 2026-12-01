@@ -5,5 +5,5 @@ export class AdminActionReasonDto {
   @IsNotEmpty({ message: 'O motivo não pode estar vazio' })
   @MinLength(10, { message: 'O motivo deve conter no mínimo 10 caracteres' })
   @MaxLength(250, { message: 'O motivo deve conter no máximo 250 caracteres' })
-  reason: string;
+  reason!: string;
 }

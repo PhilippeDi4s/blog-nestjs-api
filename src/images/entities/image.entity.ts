@@ -1,4 +1,4 @@
-import { User } from 'src/user/entities/user.entity';
+import { User } from '../../user/entities/user.entity';
 import {
   Column,
   CreateDateColumn,
@@ -8,26 +8,26 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 
-@Entity()
+@Entity('images')
 export class Images {
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  id!: string;
 
-  @Column()
-  publicId: string;
+  @Column({ type: 'varchar' })
+  publicId!: string;
 
-  @Column()
-  url: string;
+  @Column({ type: 'varchar' })
+  url!: string;
 
-  @Column()
-  folder: string;
+  @Column({ type: 'varchar' })
+  folder!: string;
 
-  @CreateDateColumn()
-  createdAt: Date;
+  @CreateDateColumn({ type: 'timestamptz' })
+  createdAt!: Date;
 
-  @ManyToOne(() => User, { onDelete: 'SET NULL' })
-  uploadedBy: User;
+  @ManyToOne(() => User, { onDelete: 'SET NULL', nullable: true })
+  uploadedBy!: User;
 
-  @DeleteDateColumn()
-  deletedAt: Date | null;
+  @DeleteDateColumn({ type: 'timestamptz', nullable: true })
+  deletedAt!: Date | null;
 }
