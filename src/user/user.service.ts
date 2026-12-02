@@ -231,7 +231,7 @@ export class UserService {
       limit = 8,
     } = filters;
 
-    const query = this.userRepository.createQueryBuilder('user').withDeleted();
+    const query = this.userRepository.createQueryBuilder('user');
 
     if (id) {
       query.andWhere('user.id = :id', { id });
