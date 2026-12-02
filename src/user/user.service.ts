@@ -2,6 +2,8 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  forwardRef,
+  Inject,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -9,7 +11,9 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './entities/user.entity';
 import { Post } from 'src/post/entities/post.entity';
-import { Brackets, Repository } from 'typeorm';
+import { PostService } from 'src/post/post.service';
+import { ImagesService } from 'src/images/images.service';
+import { Brackets, QueryFailedError, Repository } from 'typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
 import { HashingService } from 'src/commoun/hashing/hashing.service';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -34,6 +38,10 @@ export class UserService {
   constructor(
     @InjectRepository(User) private readonly userRepository: Repository<User>,
     @InjectRepository(Post) private readonly postRepository: Repository<Post>,
+    @Inject(forwardRef(() => PostService))
+    private readonly postService: PostService,
+    @Inject(forwardRef(() => ImagesService))
+    private readonly imagesService: ImagesService,
     private readonly hashingService: HashingService,
     private readonly logService: ActivityLogsService,
   ) {}
@@ -86,8 +94,9 @@ export class UserService {
   }
 
   async failIfEmailExists(email: string) {
-    const exists = await this.userRepository.existsBy({
-      email,
+    const exists = await this.userRepository.exists({
+      where: { email },
+      withDeleted: true,
     });
 
     if (exists) {
@@ -121,26 +130,44 @@ export class UserService {
     await this.failIfEmailExists(dto.email);
 
     const hashedPassword = await this.hashingService.hash(dto.password);
+    try {
+      const created = await this.userRepository.save({
+        name: dto.name,
+        email: dto.email,
+        passwordHash: hashedPassword,
+      });
 
-    const created = await this.userRepository.save({
-      name: dto.name,
-      email: dto.email,
-      passwordHash: hashedPassword,
-    });
+      await this.logService.create<ActionType.CREATED, UserLogSnapshot>({
+        user: created,
+        action: ActionType.CREATED,
+        entityId: created.id,
+        affectedUserId: created.id,
+        entityType: EntityType.USER,
+        metadata: {
+          isAdminAction: false,
+          created: toUserLogSnapshot(created),
+        },
+      });
 
-    await this.logService.create<ActionType.CREATED, UserLogSnapshot>({
-      user: created,
-      action: ActionType.CREATED,
-      entityId: created.id,
-      affectedUserId: created.id,
-      entityType: EntityType.USER,
-      metadata: {
-        isAdminAction: false,
-        created: toUserLogSnapshot(created),
-      },
-    });
-
-    return created;
+      return created;
+    } catch (error) {
+      if (
+        error instanceof QueryFailedError &&
+        (error as unknown as { driverError?: { code?: unknown } }).driverError
+          ?.code === '23505'
+      ) {
+        throw new ConflictException({
+          errors: [
+            {
+              code: 'EMAIL_IN_USE',
+              field: 'email',
+              message: 'E-mail já cadastrado',
+            },
+          ],
+        });
+      }
+      throw error;
+    }
   }
 
   async createWithRole(userData: {
@@ -689,10 +716,32 @@ export class UserService {
       await this.assertNotLastAdmin();
     }
 
-    userToDelete.isLogged = false;
-    userToDelete.sessionExpiresAt = null;
+    const { removedUser, publicIds } =
+      await this.userRepository.manager.transaction(async (manager) => {
+        await this.postService.removeAllByAuthor(userToDelete.id, manager);
+        const publicIds = await this.imagesService.removeAllByUploader(
+          userToDelete.id,
+          manager,
+        );
 
-    const removedUser = await this.userRepository.softRemove(userToDelete);
+        const anonymizedUser = {
+          name: 'Usuário removido',
+          email: `removido+${userToDelete.id}@invalid.local`,
+          passwordHash: '',
+          isLogged: false,
+          sessionExpiresAt: null,
+        };
+
+        await manager.update(User, userToDelete.id, {
+          ...anonymizedUser,
+        });
+
+        Object.assign(userToDelete, anonymizedUser);
+        const removedUser = await manager.softRemove(userToDelete);
+        return { removedUser, publicIds };
+      });
+
+    await this.imagesService.deleteFromStorage(publicIds);
 
     await this.logService.create<ActionType.DELETED, UserLogSnapshot>({
       user: { id: requestingUser.sub } as User,

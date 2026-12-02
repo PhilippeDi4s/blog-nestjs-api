@@ -6,6 +6,10 @@
   "private": true,
   "license": "UNLICENSED",
   "scripts": {
+    "typeorm": "node --import tsx ./node_modules/typeorm/cli.js",
+    "migration:generate": "npm run typeorm -- migration:generate -d src/migration-data-source.ts",
+    "migration:run": "npm run typeorm -- migration:run -d src/migration-data-source.ts",
+    "migration:revert": "npm run typeorm -- migration:revert -d src/migration-data-source.ts",
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",

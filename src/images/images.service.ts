@@ -9,8 +9,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Images } from './entities/image.entity';
-import { Repository } from 'typeorm';
-import type { FindOptionsWhere } from 'typeorm';
+import { EntityManager, In, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from 'src/user/entities/user.entity';
 import { IMAGE_STORAGE_PROVIDER } from 'src/storage/image-storage.interface';
@@ -24,6 +23,7 @@ import { FiltersImagetDto } from './dto/filters-image.dto';
 import { UserService } from 'src/user/user.service';
 import { ConfirmAdminActionDto } from 'src/commoun/dto/confirm-admin-action.dto';
 import { PostService } from 'src/post/post.service';
+import { Post } from 'src/post/entities/post.entity';
 import { PaginationDto } from 'src/commoun/dto/pagination.dto';
 import {
   ImageLogSnapshot,
@@ -45,6 +45,7 @@ export class ImagesService {
     private readonly postService: PostService,
 
     private readonly logService: ActivityLogsService,
+    @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
   ) {}
 
@@ -135,7 +136,7 @@ export class ImagesService {
       .createQueryBuilder('image')
       .withDeleted()
       .leftJoinAndSelect('image.uploadedBy', 'uploadedBy')
-      .where(imageData as FindOptionsWhere<Images>)
+      .where(imageData)
       .andWhere('image.deletedAt IS NULL')
       .getOne();
 
@@ -180,6 +181,48 @@ export class ImagesService {
       });
 
     return savedUrl;
+  }
+
+  async removeAllByUploader(
+    userId: string,
+    manager: EntityManager,
+  ): Promise<string[]> {
+    const images = await manager
+      .getRepository(Images)
+      .createQueryBuilder('image')
+      .withDeleted()
+      .leftJoin('image.uploadedBy', 'uploader')
+      .where('uploader.id = :userId', { userId })
+      .getMany();
+
+    if (images.length === 0) return [];
+
+    const ids = images.map((image) => image.id);
+    const publicIds = images.map((image) => image.publicId);
+
+    await manager
+      .createQueryBuilder()
+      .update(Post)
+      .set({ coverImage: null })
+      .where('"coverImageId" IN (:...ids)', { ids })
+      .execute();
+
+    await manager.delete(Images, { id: In(ids) });
+
+    return publicIds;
+  }
+
+  async deleteFromStorage(publicIds: string[]): Promise<void> {
+    for (const publicId of publicIds) {
+      try {
+        await this.storageProvider.delete(publicId);
+      } catch (error) {
+        this.logger.error(
+          `Failed to delete image ${publicId} from storage`,
+          error instanceof Error ? error.stack : undefined,
+        );
+      }
+    }
   }
 
   async selfRemove(user: JwtPayload, targetId: string) {

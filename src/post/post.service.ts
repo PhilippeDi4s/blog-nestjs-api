@@ -35,6 +35,7 @@ export class PostService {
     @Inject(forwardRef(() => ImagesService))
     private readonly imageService: ImagesService,
     private readonly logService: ActivityLogsService,
+    @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
   ) {}
 
@@ -55,7 +56,7 @@ export class PostService {
       .leftJoinAndSelect('post.author', 'author')
       .leftJoinAndSelect('post.coverImage', 'coverImage')
       .leftJoinAndSelect('coverImage.uploadedBy', 'uploadedBy')
-      .where(postData as FindOptionsWhere<Post>)
+      .where(postData)
       .andWhere('post.deletedAt IS NULL')
       .getOne();
 
@@ -144,6 +145,18 @@ export class PostService {
 
     const repo = manager ? manager.getRepository(Post) : this.postRepository;
     await repo.update(postIds, { coverImage: null });
+  }
+
+  async removeAllByAuthor(
+    authorId: string,
+    manager: EntityManager,
+  ): Promise<void> {
+    await manager
+      .createQueryBuilder()
+      .delete()
+      .from(Post)
+      .where('"authorId" = :authorId', { authorId })
+      .execute();
   }
 
   async findMany(filters: FiltersPostDto) {

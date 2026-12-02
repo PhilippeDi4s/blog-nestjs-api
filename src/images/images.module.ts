@@ -14,7 +14,7 @@ import { PostModule } from 'src/post/post.module';
     TypeOrmModule.forFeature([Images]),
     StorageModule,
     ActivityLogsModule,
-    UserModule,
+    forwardRef(() => UserModule),
     forwardRef(() => PostModule),
   ],
   controllers: [ImagesController, AdminImageController],

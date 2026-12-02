@@ -3,12 +3,17 @@ import {
   CreateDateColumn,
   DeleteDateColumn,
   Entity,
+  Index,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { UserRole } from '../enum/user-role.enum';
 
 @Entity('users')
+@Index('UQ_user_email_active', ['email'], {
+  unique: true,
+  where: '"deletedAt" IS NULL',
+})
 export class User {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
@@ -16,7 +21,7 @@ export class User {
   @Column({ type: 'varchar' })
   name!: string;
 
-  @Column({ type: 'varchar', unique: true })
+  @Column({ type: 'varchar' })
   email!: string;
 
   @Column({ type: 'varchar', select: false })

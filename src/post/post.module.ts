@@ -13,7 +13,7 @@ import { UserModule } from 'src/user/user.module';
     TypeOrmModule.forFeature([Post]),
     forwardRef(() => ImagesModule),
     ActivityLogsModule,
-    UserModule,
+    forwardRef(() => UserModule),
   ],
   controllers: [PostController, AdminPostController],
   providers: [PostService],

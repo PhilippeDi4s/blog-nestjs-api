@@ -131,11 +131,22 @@ export class ActivityLogsService {
       .leftJoin('log.user', 'actor')
       .leftJoin('log.affectedUser', 'affectedUser')
       .addSelect([
-        'actor.id', 'actor.name', 'actor.email', 'actor.createdAt',
-        'actor.deletedAt', 'actor.isBlocked', 'actor.role', 'actor.updatedAt',
-        'affectedUser.id', 'affectedUser.name', 'affectedUser.email',
-        'affectedUser.createdAt', 'affectedUser.deletedAt',
-        'affectedUser.isBlocked', 'affectedUser.role', 'affectedUser.updatedAt',
+        'actor.id',
+        'actor.name',
+        'actor.email',
+        'actor.createdAt',
+        'actor.deletedAt',
+        'actor.isBlocked',
+        'actor.role',
+        'actor.updatedAt',
+        'affectedUser.id',
+        'affectedUser.name',
+        'affectedUser.email',
+        'affectedUser.createdAt',
+        'affectedUser.deletedAt',
+        'affectedUser.isBlocked',
+        'affectedUser.role',
+        'affectedUser.updatedAt',
       ])
       .where('log.activityLogId = :activityLogId', { activityLogId })
       .getOne();
