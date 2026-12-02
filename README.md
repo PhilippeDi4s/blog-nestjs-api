@@ -311,10 +311,11 @@ ADMIN_PASSWORD=replace_with_a_strong_password
 
 - A aplicação usa módulos NestJS separados por domínio: autenticação, usuários, posts, imagens, upload e auditoria. Controllers definem o HTTP e services concentram regras e acesso aos repositórios TypeORM.
 - A API inicializa o TypeORM com `AppDataSource.options`, definido em `src/data-source.ts`, e mantém `synchronize` desativado. As migrações usam `MigrationDataSource`, definido em `src/migration-data-source.ts`, com a URL direta.
-- PostgreSQL armazena usuários, posts, imagens e logs de atividade. Usuários, posts e imagens têm exclusão lógica. As entidades usam UUIDs e colunas de data com fuso (`timestamptz`).
+- PostgreSQL armazena usuários, posts, imagens e logs de atividade. A remoção normal de usuários, posts e imagens usa exclusão lógica; a remoção de uma conta também apaga definitivamente os posts e as imagens enviados por ela. As entidades usam UUIDs e colunas de data com fuso (`timestamptz`).
 - A autenticação combina JWT, Passport e `JwtAuthGuard`. A estratégia lê `Authorization: Bearer <token>` e valida o estado de bloqueio e a sessão (`isLogged`); `RolesGuard` limita rotas administrativas ao papel `admin`.
 - Senhas são processadas pelo serviço de hashing com `bcryptjs`. A entidade de usuário exclui `passwordHash` das consultas comuns e os DTOs de resposta projetam os campos retornados.
 - O storage de imagens é abstraído por `ImageStorageProvider`; `CloudinaryStorageProvider` implementa upload e exclusão remotos.
+- A remoção de conta (`DELETE /user/me` ou `DELETE /admin/users/:id/delete`) é processada em uma transação: apaga definitivamente todos os posts do usuário, incluindo os que já estavam removidos logicamente; remove os registros de todas as imagens enviadas por ele, também incluindo imagens já removidas logicamente; e limpa a capa dessas imagens nos posts que permanecem. A linha do usuário recebe exclusão lógica, tem nome e e-mail anonimizados e senha apagada; a sessão é encerrada. Após o commit, a API tenta remover cada arquivo do Cloudinary. Falhas no Cloudinary são registradas e não cancelam a requisição nem desfazem a transação.
 - O upload é recebido em memória, limitado pelo Multer a 900 KiB, verificado pelo conteúdo com `file-type`, orientado e redimensionado para no máximo 1920×1080, e convertido para WebP com Sharp antes do envio.
 - A validação global transforma os parâmetros, remove campos não declarados e rejeita propriedades extras. Helmet configura cabeçalhos HTTP e CORS é definido por `CORS_WHITELIST`.
 - O limite global é de 100 requisições por minuto, com bloqueio de cinco segundos. Cadastro e login têm limite de cinco requisições por minuto.
@@ -342,7 +343,7 @@ A base local padrão é `http://localhost:3001`; `APP_PORT` altera a porta. As r
 | GET | `/user/me/profile` | Retorna perfil e contagem de posts publicados. | JWT |
 | PATCH | `/user/me` | Atualiza o próprio perfil. | JWT |
 | PATCH | `/user/me/password` | Altera a própria senha. | JWT |
-| DELETE | `/user/me` | Remove logicamente a própria conta. | JWT |
+| DELETE | `/user/me` | Remove logicamente a própria conta, anonimiza seus dados e apaga definitivamente seus posts e registros de imagens. | JWT |
 | GET | `/admin/users` | Lista usuários com filtros e paginação. | JWT + admin |
 | GET | `/admin/users/:id` | Consulta usuário por UUID. | JWT + admin |
 | PATCH | `/admin/users/:id/update` | Atualiza dados de usuário. | JWT + admin |
@@ -351,7 +352,9 @@ A base local padrão é `http://localhost:3001`; `APP_PORT` altera a porta. As r
 | PATCH | `/admin/users/:id/block` | Bloqueia usuário. | JWT + admin |
 | PATCH | `/admin/users/:id/unblock` | Desbloqueia usuário. | JWT + admin |
 | PATCH | `/admin/users/:id/restore` | Restaura conta removida logicamente. | JWT + admin |
-| DELETE | `/admin/users/:id/archive` | Remove logicamente uma conta. | JWT + admin |
+| DELETE | `/admin/users/:id/delete` | Remove logicamente uma conta, anonimiza seus dados e apaga definitivamente seus posts e registros de imagens. Exige confirmação de senha. | JWT + admin |
+
+A remoção de conta encerra a sessão e preserva a linha do usuário para manter as referências da auditoria. Posts e registros de imagens são apagados do PostgreSQL dentro da mesma transação; arquivos no Cloudinary são removidos depois do commit, em modo best effort. Imagens usadas como capa por posts que não pertencem ao usuário são desassociadas antes da exclusão. A falha ao remover um arquivo remoto é registrada com seu `publicId` e não interrompe a operação.
 
 ### Posts
 

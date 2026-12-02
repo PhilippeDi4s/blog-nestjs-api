@@ -114,7 +114,7 @@ export class AdminUserController {
     return new UserResponseDto(restoredUser);
   }
 
-  @Delete(':id/archive')
+  @Delete(':id/delete')
   async softRemove(
     @Req() req: AuthenticatedRequest,
     @Param('id', ParseUUIDPipe) targetId: string,
